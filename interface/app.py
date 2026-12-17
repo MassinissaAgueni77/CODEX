@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 import tkinter as tk
@@ -275,8 +274,9 @@ END'''
             )
 
     def add_error(self, message):
+        # str() : accepte les strings ET les objets LexicalError
         self.error_panel.config(state="normal")
-        self.error_panel.insert("end", message + "\n")
+        self.error_panel.insert("end", str(message) + "\n")
         self.error_panel.config(state="disabled")
 
     def analyze_program(self):
