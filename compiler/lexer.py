@@ -1,3 +1,5 @@
+import re
+
 
 class Token:
     def __init__(self, token_type, value, line, column):
@@ -13,6 +15,21 @@ class Token:
         )
 
 
+class LexicalError:
+    def __init__(self, message, line, column):
+        self.message = message
+        self.line = line
+        self.column = column
+
+    def __str__(self):
+        return (
+            f"Lexical error at line {self.line}, "
+            f"column {self.column}: {self.message}"
+        )
+
+    __repr__ = __str__
+
+
 class Lexer:
     KEYWORDS = {
         "START", "END",
@@ -23,184 +40,88 @@ class Lexer:
         "AND", "OR", "NOT"
     }
 
-    TWO_CHAR_OPERATORS = {"==", "!=", ">=", "<="}
-    ONE_CHAR_OPERATORS = {"+", "-", "*", "/", "=", ">", "<"}
-    SEPARATORS = {";", "(", ")", "{", "}", ","}
+    ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}
+
+    # L'ordre compte : FLOAT avant INTEGER, cas d'erreur avant le cas général
+    TOKEN_RE = re.compile(
+        r"(?P<SPACES>[^\S\n]+)"
+        r"|(?P<NL>\n)"
+        r"|(?P<FLOAT>[0-9]+\.[0-9]+)"
+        r"|(?P<BAD_NUMBER>[0-9]+\.)"
+        r"|(?P<INTEGER>[0-9]+)"
+        r"|(?P<IDENTIFIER>[A-Za-z_][A-Za-z0-9_]*)"
+        r'|(?P<STRING_LITERAL>"(?:[^"\\\n]|\\.)*")'
+        r'|(?P<BAD_STRING>"[^\n]*)'
+        r"|(?P<OPERATOR>==|!=|<=|>=|[+\-*/=<>])"
+        r"|(?P<SEPARATOR>[;(){},])"
+    )
 
     def __init__(self, source_code):
         self.source = source_code
-        self.position = 0
-        self.line = 1
-        self.column = 1
         self.tokens = []
         self.errors = []
-
-    def current_char(self):
-        if self.position >= len(self.source):
-            return None
-        return self.source[self.position]
-
-    def advance(self):
-        char = self.current_char()
-
-        if char is not None:
-            self.position += 1
-
-            if char == "\n":
-                self.line += 1
-                self.column = 1
-            else:
-                self.column += 1
-
-        return char
 
     def add_token(self, token_type, value, line, column):
         self.tokens.append(Token(token_type, value, line, column))
 
-    def read_identifier(self):
-        start_line = self.line
-        start_column = self.column
-        value = ""
+    def add_error(self, message, line, column):
+        self.errors.append(LexicalError(message, line, column))
 
-        while self.current_char() is not None:
-            char = self.current_char()
-
-            if char.isalnum() or char == "_":
-                value += self.advance()
-            else:
-                break
-
-        if value in self.KEYWORDS:
-            token_type = "KEYWORD"
-        else:
-            token_type = "IDENTIFIER"
-
-        self.add_token(token_type, value, start_line, start_column)
-
-    def read_number(self):
-        start_line = self.line
-        start_column = self.column
-        value = ""
-
-        while self.current_char() is not None:
-            if self.current_char().isdigit():
-                value += self.advance()
-            else:
-                break
-
-        if self.current_char() == ".":
-            value += self.advance()
-
-            if self.current_char() is None or not self.current_char().isdigit():
-                self.errors.append(
-                    f"Lexical error at line {self.line}, "
-                    f"column {self.column}: invalid number"
-                )
-                return
-
-            while self.current_char() is not None:
-                if self.current_char().isdigit():
-                    value += self.advance()
-                else:
-                    break
-
-            self.add_token("FLOAT", value, start_line, start_column)
-        else:
-            self.add_token("INTEGER", value, start_line, start_column)
-
-    def read_string(self):
-        start_line = self.line
-        start_column = self.column
-
-        self.advance()
-        value = ""
-
-        while self.current_char() is not None:
-            char = self.current_char()
-
-            if char == '"':
-                self.advance()
-                self.add_token(
-                    "STRING_LITERAL", value, start_line, start_column
-                )
-                return
-
-            if char == "\n":
-                self.errors.append(
-                    f"Lexical error at line {start_line}, "
-                    f"column {start_column}: unterminated string"
-                )
-                return
-
-            if char == "\\":
-                self.advance()
-                next_char = self.current_char()
-
-                if next_char is None:
-                    break
-
-                escapes = {
-                    "n": "\n",
-                    "t": "\t",
-                    '"': '"',
-                    "\\": "\\"
-                }
-
-                value += escapes.get(next_char, next_char)
-                self.advance()
-            else:
-                value += self.advance()
-
-        self.errors.append(
-            f"Lexical error at line {start_line}, "
-            f"column {start_column}: unterminated string"
+    def decode_string(self, raw):
+        return re.sub(
+            r"\\(.)",
+            lambda m: self.ESCAPES.get(m.group(1), m.group(1)),
+            raw,
         )
 
     def tokenize(self):
-        while self.current_char() is not None:
-            char = self.current_char()
+        position, line, column = 0, 1, 1
 
-            if char.isspace():
-                self.advance()
-                continue
+        while position < len(self.source):
+            match = self.TOKEN_RE.match(self.source, position)
 
-            start_line = self.line
-            start_column = self.column
-
-            if char.isalpha() or char == "_":
-                self.read_identifier()
-
-            elif char.isdigit():
-                self.read_number()
-
-            elif char == '"':
-                self.read_string()
-
-            elif self.source[
-                self.position:self.position + 2
-            ] in self.TWO_CHAR_OPERATORS:
-                operator = self.advance() + self.advance()
-                self.add_token(
-                    "OPERATOR", operator, start_line, start_column
-                )
-
-            elif char in self.ONE_CHAR_OPERATORS:
-                self.advance()
-                self.add_token(
-                    "OPERATOR", char, start_line, start_column
-                )
-
-            elif char in self.SEPARATORS:
-                self.advance()
-                self.add_token(
-                    "SEPARATOR", char, start_line, start_column
-                )
-
+            if match is None:
+                # caractère illégal : on signale, on avance d'un caractère
+                lexeme = self.source[position]
+                category = None
+                self.add_error(f"invalid character {lexeme!r}", line, column)
             else:
-                self.errors.append(
-                    f"Lexical error at line {self.line}, "
-                    f"column {self.column}: invalid character {char!r}"
+                category = match.lastgroup
+                lexeme = match.group()
+
+            start_line, start_column = line, column
+
+            if category == "IDENTIFIER":
+                token_type = "KEYWORD" if lexeme in self.KEYWORDS else "IDENTIFIER"
+                self.add_token(token_type, lexeme, start_line, start_column)
+
+            elif category == "STRING_LITERAL":
+                self.add_token(
+                    "STRING_LITERAL",
+                    self.decode_string(lexeme[1:-1]),
+                    start_line, start_column
                 )
-                self.advance()
+
+            elif category == "BAD_NUMBER":
+                self.add_error(
+                    "invalid number", start_line, start_column + len(lexeme)
+                )
+
+            elif category == "BAD_STRING":
+                self.add_error("unterminated string", start_line, start_column)
+
+            elif category in {"FLOAT", "INTEGER", "OPERATOR", "SEPARATOR"}:
+                self.add_token(category, lexeme, start_line, start_column)
+
+            # SPACES / NL : ignorés (mais la position avance)
+
+            for char in lexeme:
+                if char == "\n":
+                    line += 1
+                    column = 1
+                else:
+                    column += 1
+
+            position += len(lexeme)
 
         return self.tokens, self.errors
