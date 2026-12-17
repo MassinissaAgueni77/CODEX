@@ -1,4 +1,3 @@
-
 class SemanticError(Exception):
     pass
 
@@ -29,6 +28,7 @@ class SemanticAnalyzer:
         return token is not None and token.value == value
 
     def error(self, message, token=None):
+        """Lève une erreur (l'analyse de l'instruction est interrompue)."""
         token = token or self.current()
 
         if token:
@@ -37,6 +37,17 @@ class SemanticAnalyzer:
             )
 
         raise SemanticError(message)
+
+    def report(self, message, token=None):
+        """Enregistre une erreur sans interrompre l'analyse."""
+        token = token or self.current()
+
+        if token:
+            self.errors.append(
+                f"{message} at line {token.line}, column {token.column}"
+            )
+        else:
+            self.errors.append(message)
 
     def expect(self, value):
         if self.check(value):
@@ -180,10 +191,12 @@ class SemanticAnalyzer:
         self.advance()
         self.expect("(")
 
+        start_token = self.current()
         result = self.expression()
 
+        # report() et non error() : on continue pour analyser le bloc
         if result != "BOOL":
-            self.error("Condition must be BOOLEAN")
+            self.report("Condition must be BOOLEAN", start_token)
 
         self.expect(")")
         self.block()
@@ -209,7 +222,7 @@ class SemanticAnalyzer:
 
         self.expect("}")
 
-    # Expression analysis
+    # ---------- Expression analysis ----------
 
     def expression(self):
         return self.logical_or()
