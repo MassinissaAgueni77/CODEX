@@ -1,0 +1,98 @@
+
+(* ===================================== *)
+(* CODEX - FORMAL GRAMMAR (EBNF)         *)
+(* ===================================== *)
+
+PROGRAM = "START", { STATEMENT }, "END" ;
+
+STATEMENT =
+      DECLARATION
+    | ASSIGNMENT
+    | WRITE_STATEMENT
+    | READ_STATEMENT
+    | IF_STATEMENT
+    | WHILE_STATEMENT
+    ;
+
+(* Variable declarations *)
+
+TYPE = "INT" | "FLOAT" | "STRING" | "BOOL" ;
+
+DECLARATION =
+    TYPE, IDENTIFIER, [ "=", EXPRESSION ], ";" ;
+
+(* Variable assignment *)
+
+ASSIGNMENT =
+    IDENTIFIER, "=", EXPRESSION, ";" ;
+
+(* Input and output *)
+
+WRITE_STATEMENT =
+    "WRITE", "(", EXPRESSION, ")", ";" ;
+
+READ_STATEMENT =
+    "READ", "(", IDENTIFIER, ")", ";" ;
+
+(* Conditions and loops *)
+
+IF_STATEMENT =
+    "IF", "(", EXPRESSION, ")", BLOCK,
+    [ "ELSE", BLOCK ] ;
+
+WHILE_STATEMENT =
+    "WHILE", "(", EXPRESSION, ")", BLOCK ;
+
+BLOCK =
+    "{", { STATEMENT }, "}" ;
+
+(* Expressions *)
+
+EXPRESSION = LOGICAL_OR ;
+
+LOGICAL_OR =
+    LOGICAL_AND, { "OR", LOGICAL_AND } ;
+
+LOGICAL_AND =
+    LOGICAL_NOT, { "AND", LOGICAL_NOT } ;
+
+LOGICAL_NOT =
+    [ "NOT" ], COMPARISON ;
+
+COMPARISON =
+    ADDITION, { COMPARISON_OPERATOR, ADDITION } ;
+
+COMPARISON_OPERATOR =
+      "=="
+    | "!="
+    | ">"
+    | "<"
+    | ">="
+    | "<="
+    ;
+
+ADDITION =
+    MULTIPLICATION, { ("+" | "-"), MULTIPLICATION } ;
+
+MULTIPLICATION =
+    UNARY, { ("*" | "/"), UNARY } ;
+
+UNARY =
+    [ "+" | "-" ], PRIMARY ;
+
+PRIMARY =
+      INTEGER
+    | FLOAT_LITERAL
+    | STRING_LITERAL
+    | IDENTIFIER
+    | "TRUE"
+    | "FALSE"
+    | "(", EXPRESSION, ")"
+    ;
+
+(* Tokens supplied by the Lexer *)
+
+IDENTIFIER = ? identifier token ? ;
+INTEGER = ? integer token ? ;
+FLOAT_LITERAL = ? floating-point token ? ;
+STRING_LITERAL = ? string literal token ? ;
