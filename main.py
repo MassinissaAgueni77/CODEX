@@ -1,9 +1,10 @@
+import sys
 
 from compiler.lexer import Lexer
 from compiler.parser import Parser, ParserError
 from compiler.semantic import SemanticAnalyzer, SemanticError
 
-code = """
+DEFAULT_CODE = """
 START
 
 STRING name = "Massi";
@@ -28,39 +29,69 @@ WHILE (age > 0) {
 END
 """
 
-print("\n========== CODEX COMPILER ==========\n")
 
-lexer = Lexer(code)
-tokens, lexical_errors = lexer.tokenize()
+def load_code():
+    """Lit un fichier passé en argument, sinon utilise le code par défaut."""
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding="utf-8") as file:
+            return file.read()
+    return DEFAULT_CODE
 
-if lexical_errors:
-    print("LEXICAL ANALYSIS: FAILED")
-    for error in lexical_errors:
-        print(error)
 
-else:
+def main():
+    code = load_code()
+
+    print("\n========== CODEX COMPILER ==========\n")
+
+    # 1. Lexical analysis
+    tokens, lexical_errors = Lexer(code).tokenize()
+
+    if lexical_errors:
+        print("LEXICAL ANALYSIS: FAILED")
+        for error in lexical_errors:
+            print(error)
+        print("\n========== END ==========")
+        return
+
     print("LEXICAL ANALYSIS: SUCCESS")
 
+    # 2. Syntax analysis
+    parser = Parser(tokens)
+
     try:
-        parser = Parser(tokens)
         parser.parse()
-        print("SYNTAX ANALYSIS: SUCCESS")
+    except ParserError as error:
+        parser.errors.append(str(error))
 
-        semantic = SemanticAnalyzer(tokens)
+    if parser.errors:
+        print("SYNTAX ANALYSIS: FAILED")
+        for error in parser.errors:
+            print(f"Syntax Error: {error}")
+        print("\n========== END ==========")
+        return
+
+    print("SYNTAX ANALYSIS: SUCCESS")
+
+    # 3. Semantic analysis
+    semantic = SemanticAnalyzer(tokens)
+
+    try:
         semantic.analyze()
+    except SemanticError as error:
+        semantic.errors.append(str(error))
 
-        if semantic.errors:
-            print("SEMANTIC ANALYSIS: FAILED")
-            for error in semantic.errors:
-                print(error)
-        else:
-            print("SEMANTIC ANALYSIS: SUCCESS")
+    if semantic.errors:
+        print("SEMANTIC ANALYSIS: FAILED")
+        for error in semantic.errors:
+            print(f"Semantic Error: {error}")
+    else:
+        print("SEMANTIC ANALYSIS: SUCCESS")
 
-        print("\nSYMBOL TABLE:")
-        print(semantic.symbols)
+    print("\nSYMBOL TABLE:")
+    print(semantic.symbols)
 
-    except (ParserError, SemanticError) as error:
-        print("ANALYSIS ERROR:")
-        print(error)
+    print("\n========== END ==========")
 
-print("\n========== END ==========")
+
+if __name__ == "__main__":
+    main()
