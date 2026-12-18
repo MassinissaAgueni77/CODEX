@@ -137,6 +137,20 @@ python main.py
 
 CODEX is an educational compiler. It covers lexical, syntax and semantic analysis only. It does not generate machine code and is not intended as a production compiler.
 
+## 8. Limitations
+🔴 À LIRE EN PREMIER : comment lancer le projet
+
+⚠️ Prérequis : Python 3.10+ (tkinter inclus)
+
+Ouvrir un terminal dans le dossier codex/ (la racine du projet), puis :
+
+Mode	Commande
+🖥️ Interface graphique	python interface/app.py
+⌨️ Ligne de commande	python main.py [fichier.codex]
+
+Sous Linux, si tkinter manque : sudo apt install python3-tk. Aucune autre bibliothèque n'est nécessaire.
+
+
 ## 9. Authors
 
 - <AGUENI MASSINISSA>
