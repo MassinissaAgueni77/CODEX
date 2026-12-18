@@ -137,7 +137,7 @@ python main.py
 
 CODEX is an educational compiler. It covers lexical, syntax and semantic analysis only. It does not generate machine code and is not intended as a production compiler.
 
-## test if you need ________
+## test app if you need ________
 ### Steps to Launch the Application
 
 **Prerequisites:**
