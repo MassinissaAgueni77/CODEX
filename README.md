@@ -138,18 +138,38 @@ python main.py
 CODEX is an educational compiler. It covers lexical, syntax and semantic analysis only. It does not generate machine code and is not intended as a production compiler.
 
 ## test if you need ________
-🔴 À LIRE EN PREMIER : comment lancer le projet________________________________
+### Steps to Launch the Application
 
-⚠️ Prérequis : Python 3.10+ (tkinter inclus)
+**Prerequisites:**
+- Windows 10/11
+- Python 3.10 or newer
 
-Ouvrir un terminal dans le dossier codex/ (la racine du projet), puis :
+**Step 1: Download the project**
+- Open the GitHub repository: https://github.com/MassinissaAgueni77/CODEX
+- Click on **Code → Download ZIP**.
+- Extract the downloaded ZIP file.
 
-Mode	Commande
- Interface graphique	______  python interface/app.py  _________
- Ligne de commande	python main.py [fichier.codex]
+**Step 2: Open the project folder**
+- Open the extracted `CODEX` folder.
+- Open a terminal inside the project folder.
 
-Sous Linux, si tkinter manque : sudo apt install python3-tk. Aucune autre bibliothèque n'est nécessaire.
+**Step 3: Launch the application**
 
+Run the following command:
+
+```bash
+python interface/app.py
+```
+
+**Step 4: Use the compiler**
+1. Write or paste a program in the source code editor.
+2. Click **ANALYZE PROGRAM**.
+3. View the recognized tokens.
+4. Check lexical, syntax, and semantic analysis results.
+5. Check the error panel for detected errors.
+
+**Step 5: Clear the editor**
+- Click **CLEAR** to reset the editor and analysis results.
 
 ## 9. Authors
 
