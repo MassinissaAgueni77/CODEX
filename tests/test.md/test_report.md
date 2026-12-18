@@ -8,10 +8,10 @@ This document presents the tests performed on the CODEX compiler application usi
 
 | Test ID | Category | Type | Expected Result | Status |
 |---|---|---|---|---|
-| T01 | Variable declarations and assignments | Valid + Invalid | Valid declarations accepted; invalid ones rejected with an error message | PASS |
-| T02 | Arithmetic expressions | Valid + Invalid | Valid expressions accepted; invalid expressions rejected | PASS |
-| T03 | Input and output | Valid + Invalid | Valid input/output statements accepted; invalid ones rejected | PASS |
-| T04 | Conditions and loops | Valid + Invalid | Valid conditions and loops accepted; invalid ones rejected | PASS |
+| T01 | Variable declarations and assignments | Valid  | Valid declarations accepted; invalid ones rejected with an error message | PASS |
+| T02 | Arithmetic expressions | Valid  | Valid expressions accepted; invalid expressions rejected | PASS |
+| T03 | Input and output | Valid  | Valid input/output statements accepted; invalid ones rejected | PASS |
+| T04 | Conditions and loops | Valid  | Valid conditions and loops accepted; invalid ones rejected | PASS |
 | T05 | Lexical errors | Invalid | Illegal symbol reported with its line number | PASS |
 | T06 | Syntax errors | Invalid | Missing or unexpected token reported with its line number | PASS |
 | T07 | Semantic errors | Invalid | Undeclared variable or type mismatch reported | PASS |
