@@ -1,6 +1,6 @@
 import sys
 
-from compiler.lexer import Lexer
+from compiler.lexer import analyser_lexicalement
 from compiler.parser import Parser, ParserError
 from compiler.semantic import SemanticAnalyzer, SemanticError
 
@@ -44,12 +44,15 @@ def main():
     print("\n========== CODEX COMPILER ==========\n")
 
     # 1. Lexical analysis
-    tokens, lexical_errors = Lexer(code).tokenize()
+    tokens, lexical_errors = analyser_lexicalement(code)
 
     if lexical_errors:
         print("LEXICAL ANALYSIS: FAILED")
         for error in lexical_errors:
-            print(error)
+            print(
+                f"Lexical error at line {error['ligne']}, "
+                f"column {error['colonne']}: {error['message']}"
+            )
         print("\n========== END ==========")
         return
 
