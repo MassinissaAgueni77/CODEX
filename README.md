@@ -145,8 +145,8 @@ CODEX is an educational compiler. It covers lexical, syntax and semantic analysi
 Ouvrir un terminal dans le dossier codex/ (la racine du projet), puis :
 
 Mode	Commande
-🖥️ Interface graphique	______  python interface/app.py  _________
-⌨️ Ligne de commande	python main.py [fichier.codex]
+ Interface graphique	______  python interface/app.py  _________
+ Ligne de commande	python main.py [fichier.codex]
 
 Sous Linux, si tkinter manque : sudo apt install python3-tk. Aucune autre bibliothèque n'est nécessaire.
 
