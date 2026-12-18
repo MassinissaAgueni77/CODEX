@@ -13,9 +13,13 @@ class SemanticAnalyzer:
         self.errors = []
 
     def current(self):
+    
         if self.position >= len(self.tokens):
             return None
-        return self.tokens[self.position]
+        token = self.tokens[self.position]
+        if token['type'] == "EOF":
+            return None
+        return token
 
     def advance(self):
         token = self.current()
@@ -25,7 +29,7 @@ class SemanticAnalyzer:
 
     def check(self, value):
         token = self.current()
-        return token is not None and token.value == value
+        return token is not None and token['lexeme'] == value
 
     def error(self, message, token=None):
         """Lève une erreur (l'analyse de l'instruction est interrompue)."""
@@ -33,7 +37,7 @@ class SemanticAnalyzer:
 
         if token:
             raise SemanticError(
-                f"{message} at line {token.line}, column {token.column}"
+                f"{message} at line {token['ligne']}, column {token['colonne']}"
             )
 
         raise SemanticError(message)
@@ -44,7 +48,7 @@ class SemanticAnalyzer:
 
         if token:
             self.errors.append(
-                f"{message} at line {token.line}, column {token.column}"
+                f"{message} at line {token['ligne']}, column {token['colonne']}"
             )
         else:
             self.errors.append(message)
@@ -98,28 +102,28 @@ class SemanticAnalyzer:
         if token is None:
             return
 
-        if token.value in self.TYPES:
+        if token['lexeme'] in self.TYPES:
             self.declaration()
 
-        elif token.type == "IDENTIFIER":
+        elif token['type'] == "IDENT":
             self.assignment()
 
-        elif token.value == "WRITE":
+        elif token['lexeme'] == "WRITE":
             self.write_statement()
 
-        elif token.value == "READ":
+        elif token['lexeme'] == "READ":
             self.read_statement()
 
-        elif token.value in {"IF", "WHILE"}:
+        elif token['lexeme'] in {"IF", "WHILE"}:
             self.condition()
 
         else:
-            self.error(f"Invalid statement '{token.value}'", token)
+            self.error(f"Invalid statement '{token['lexeme']}'", token)
 
     def declaration(self):
-        variable_type = self.advance().value
+        variable_type = self.advance()['lexeme']
         name_token = self.expect_identifier()
-        name = name_token.value
+        name = name_token['lexeme']
 
         if name in self.symbols:
             self.error(f"Variable '{name}' already declared", name_token)
@@ -142,14 +146,14 @@ class SemanticAnalyzer:
     def expect_identifier(self):
         token = self.current()
 
-        if token is not None and token.type == "IDENTIFIER":
+        if token is not None and token['type'] == "IDENT":
             return self.advance()
 
         self.error("Expected an identifier", token)
 
     def assignment(self):
         name_token = self.advance()
-        name = name_token.value
+        name = name_token['lexeme']
 
         if name not in self.symbols:
             self.error(f"Undeclared variable '{name}'", name_token)
@@ -179,9 +183,9 @@ class SemanticAnalyzer:
 
         token = self.expect_identifier()
 
-        if token.value not in self.symbols:
+        if token['lexeme'] not in self.symbols:
             self.error(
-                f"Undeclared variable '{token.value}'", token
+                f"Undeclared variable '{token['lexeme']}'", token
             )
 
         self.expect(")")
@@ -193,8 +197,7 @@ class SemanticAnalyzer:
 
         start_token = self.current()
         result = self.expression()
-
-        # report() et non error() : on continue pour analyser le bloc
+        
         if result != "BOOL":
             self.report("Condition must be BOOLEAN", start_token)
 
@@ -260,8 +263,8 @@ class SemanticAnalyzer:
 
         operators = {"==", "!=", ">", "<", ">=", "<="}
 
-        while self.current() is not None and self.current().value in operators:
-            operator = self.advance().value
+        while self.current() is not None and self.current()['lexeme'] in operators:
+            operator = self.advance()['lexeme']
             right = self.addition()
 
             numeric = {"INT", "FLOAT"}
@@ -283,8 +286,8 @@ class SemanticAnalyzer:
     def addition(self):
         result = self.multiplication()
 
-        while self.current() is not None and self.current().value in {"+", "-"}:
-            operator = self.advance().value
+        while self.current() is not None and self.current()['lexeme'] in {"+", "-"}:
+            operator = self.advance()['lexeme']
             right = self.multiplication()
 
             if operator == "+" and result == "STRING" and right == "STRING":
@@ -303,8 +306,8 @@ class SemanticAnalyzer:
     def multiplication(self):
         result = self.unary()
 
-        while self.current() is not None and self.current().value in {"*", "/"}:
-            operator = self.advance().value
+        while self.current() is not None and self.current()['lexeme'] in {"*", "/"}:
+            operator = self.advance()['lexeme']
             right = self.unary()
 
             if result not in {"INT", "FLOAT"} or right not in {"INT", "FLOAT"}:
@@ -344,36 +347,36 @@ class SemanticAnalyzer:
         if token is None:
             self.error("Expected an expression")
 
-        if token.value == "(":
+        if token['lexeme'] == "(":
             self.advance()
             result = self.expression()
             self.expect(")")
             return result
 
-        if token.type == "INTEGER":
+        if token['type'] == "INT":
             self.advance()
             return "INT"
 
-        if token.type == "FLOAT":
+        if token['type'] == "FLOAT":
             self.advance()
             return "FLOAT"
 
-        if token.type == "STRING_LITERAL":
+        if token['type'] == "STRING":
             self.advance()
             return "STRING"
 
-        if token.value in {"TRUE", "FALSE"}:
+        if token['lexeme'] in {"TRUE", "FALSE"}:
             self.advance()
             return "BOOL"
 
-        if token.type == "IDENTIFIER":
+        if token['type'] == "IDENT":
             self.advance()
 
-            if token.value not in self.symbols:
+            if token['lexeme'] not in self.symbols:
                 self.error(
-                    f"Undeclared variable '{token.value}'", token
+                    f"Undeclared variable '{token['lexeme']}'", token
                 )
 
-            return self.symbols[token.value]
+            return self.symbols[token['lexeme']]
 
-        self.error(f"Invalid expression '{token.value}'", token)
+        self.error(f"Invalid expression '{token['lexeme']}'", token)
