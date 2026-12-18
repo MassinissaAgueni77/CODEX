@@ -13,9 +13,14 @@ class Parser:
         self.errors = []
 
     def current(self):
+        # Le lexer termine la liste par un token EOF : on le traite
+        # comme "fin du programme" (None), comme avant.
         if self.position >= len(self.tokens):
             return None
-        return self.tokens[self.position]
+        token = self.tokens[self.position]
+        if token['type'] == "EOF":
+            return None
+        return token
 
     def advance(self):
         token = self.current()
@@ -25,7 +30,7 @@ class Parser:
 
     def check(self, value):
         token = self.current()
-        return token is not None and token.value == value
+        return token is not None and token['lexeme'] == value
 
     def expect(self, value):
         if self.check(value):
@@ -35,8 +40,8 @@ class Parser:
 
         if token:
             raise ParserError(
-                f"Expected '{value}' at line {token.line}, "
-                f"column {token.column}, got '{token.value}'"
+                f"Expected '{value}' at line {token['ligne']}, "
+                f"column {token['colonne']}, got '{token['lexeme']}'"
             )
 
         raise ParserError(
@@ -46,13 +51,13 @@ class Parser:
     def expect_type(self, token_type):
         token = self.current()
 
-        if token is not None and token.type == token_type:
+        if token is not None and token['type'] == token_type:
             return self.advance()
 
         if token:
             raise ParserError(
-                f"Expected {token_type} at line {token.line}, "
-                f"column {token.column}"
+                f"Expected {token_type} at line {token['ligne']}, "
+                f"column {token['colonne']}"
             )
 
         raise ParserError(
@@ -80,8 +85,8 @@ class Parser:
             token = self.current()
 
             if (
-                token.value in statement_keywords
-                or token.type == "IDENTIFIER"
+                token['lexeme'] in statement_keywords
+                or token['type'] == "IDENT"
             ):
                 return
 
@@ -108,8 +113,8 @@ class Parser:
         if self.current() is not None:
             token = self.current()
             raise ParserError(
-                f"Unexpected '{token.value}' after END "
-                f"at line {token.line}, column {token.column}"
+                f"Unexpected '{token['lexeme']}' after END "
+                f"at line {token['ligne']}, column {token['colonne']}"
             )
 
         return len(self.errors) == 0
@@ -120,33 +125,33 @@ class Parser:
         if token is None:
             raise ParserError("Unexpected end of program")
 
-        if token.value in self.TYPES:
+        if token['lexeme'] in self.TYPES:
             self.declaration()
 
-        elif token.value == "WRITE":
+        elif token['lexeme'] == "WRITE":
             self.write_statement()
 
-        elif token.value == "READ":
+        elif token['lexeme'] == "READ":
             self.read_statement()
 
-        elif token.value == "IF":
+        elif token['lexeme'] == "IF":
             self.if_statement()
 
-        elif token.value == "WHILE":
+        elif token['lexeme'] == "WHILE":
             self.while_statement()
 
-        elif token.type == "IDENTIFIER":
+        elif token['type'] == "IDENT":
             self.assignment()
 
         else:
             raise ParserError(
-                f"Invalid statement '{token.value}' "
-                f"at line {token.line}, column {token.column}"
+                f"Invalid statement '{token['lexeme']}' "
+                f"at line {token['ligne']}, column {token['colonne']}"
             )
 
     def declaration(self):
         self.advance()
-        self.expect_type("IDENTIFIER")
+        self.expect_type("IDENT")
 
         if self.check("="):
             self.advance()
@@ -155,7 +160,7 @@ class Parser:
         self.expect(";")
 
     def assignment(self):
-        self.expect_type("IDENTIFIER")
+        self.expect_type("IDENT")
         self.expect("=")
         self.expression()
         self.expect(";")
@@ -170,7 +175,7 @@ class Parser:
     def read_statement(self):
         self.expect("READ")
         self.expect("(")
-        self.expect_type("IDENTIFIER")
+        self.expect_type("IDENT")
         self.expect(")")
         self.expect(";")
 
@@ -245,7 +250,7 @@ class Parser:
 
         while (
             self.current() is not None
-            and self.current().value in operators
+            and self.current()['lexeme'] in operators
         ):
             self.advance()
             self.addition()
@@ -255,7 +260,7 @@ class Parser:
 
         while (
             self.current() is not None
-            and self.current().value in {"+", "-"}
+            and self.current()['lexeme'] in {"+", "-"}
         ):
             self.advance()
             self.multiplication()
@@ -265,7 +270,7 @@ class Parser:
 
         while (
             self.current() is not None
-            and self.current().value in {"*", "/"}
+            and self.current()['lexeme'] in {"*", "/"}
         ):
             self.advance()
             self.unary()
@@ -273,7 +278,7 @@ class Parser:
     def unary(self):
         if (
             self.current() is not None
-            and self.current().value in {"+", "-"}
+            and self.current()['lexeme'] in {"+", "-"}
         ):
             self.advance()
             self.unary()
@@ -288,18 +293,18 @@ class Parser:
                 "Expected expression, got end of program"
             )
 
-        if token.type in {
-            "INTEGER", "FLOAT", "STRING_LITERAL", "IDENTIFIER"
-        } or token.value in {"TRUE", "FALSE"}:
+        if token['type'] in {
+            "INT", "FLOAT", "STRING", "IDENT"
+        } or token['lexeme'] in {"TRUE", "FALSE"}:
             self.advance()
 
-        elif token.value == "(":
+        elif token['lexeme'] == "(":
             self.advance()
             self.expression()
             self.expect(")")
 
         else:
             raise ParserError(
-                f"Invalid expression at line {token.line}, "
-                f"column {token.column}: '{token.value}'"
+                f"Invalid expression at line {token['ligne']}, "
+                f"column {token['colonne']}: '{token['lexeme']}'"
             )
