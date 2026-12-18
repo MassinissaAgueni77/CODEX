@@ -153,5 +153,5 @@ Sous Linux, si tkinter manque : sudo apt install python3-tk. Aucune autre biblio
 
 ## 9. Authors
 
-- <AGUENI MASSINISSA>
-- <REZKI HOCINE>
+- [Massinissa Agueni](https://github.com/MassinissaAgueni77)
+- [Hocine Rezki](https://github.com/hocinerezki84-collab)
