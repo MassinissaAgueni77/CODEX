@@ -7,7 +7,7 @@ from tkinter import ttk
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from compiler.lexer import Lexer
+from compiler.lexer import analyser_lexicalement
 from compiler.parser import Parser, ParserError
 from compiler.semantic import SemanticAnalyzer
 
@@ -274,7 +274,7 @@ END'''
             )
 
     def add_error(self, message):
-        # str() : accepte les strings ET les objets LexicalError
+        # str() : accepte tout type de message
         self.error_panel.config(state="normal")
         self.error_panel.insert("end", str(message) + "\n")
         self.error_panel.config(state="disabled")
@@ -311,18 +311,20 @@ END'''
             return
 
         # 1. Lexical Analysis
-        lexer = Lexer(source_code)
-        tokens, lexical_errors = lexer.tokenize()
+        tokens, lexical_errors = analyser_lexicalement(source_code)
 
         for token in tokens:
+            if token["type"] == "EOF":
+                continue  # le token de fin n'est pas affiché
+
             self.token_table.insert(
                 "",
                 "end",
                 values=(
-                    token.type,
-                    token.value,
-                    token.line,
-                    token.column
+                    token["type"],
+                    token["lexeme"],
+                    token["ligne"],
+                    token["colonne"]
                 )
             )
 
@@ -332,7 +334,10 @@ END'''
             )
 
             for error in lexical_errors:
-                self.add_error(error)
+                self.add_error(
+                    f"Lexical Error at line {error['ligne']}, "
+                    f"column {error['colonne']}: {error['message']}"
+                )
 
             self.syntax_result.config(
                 text="Syntax Analysis: Not executed",
