@@ -27,6 +27,7 @@ A graphical interface built with Tkinter lets the user write a program, run the 
 | Tkinter | Graphical user interface |
 | Regular expressions | Lexical analysis |
 | EBNF | Formal grammar description |
+| Docker (optional) | Containerized execution |
 
 ## 3. Project Structure
 
@@ -44,7 +45,10 @@ codex/
 │   ├── screenshots/      # Screenshots of the test results
 │   ├── test_cases.md     # Test programs
 │   └── test_report.md    # Test report
-├── main.py               # Application entry point
+├── main.py               # Application entry point (opens the interface)
+├── cli.py                # Console version (optional)
+├── Dockerfile            # Docker image definition (optional)
+├── .dockerignore
 └── README.md
 ```
 
@@ -55,6 +59,7 @@ codex/
 | `semantic.py` | Checks undeclared or duplicate variables, type compatibility, invalid operations and condition types. |
 | `app.py` | Tkinter interface: code editor, Analyze and Clear buttons, token table, phase results and error panel. |
 | `grammar.ebnf` | Formal definition of the language in EBNF notation. |
+| `Dockerfile` | Builds an image that runs the CODEX interface in a container (optional). |
 
 ## 4. Language Specification
 
@@ -122,10 +127,18 @@ Details are available in [`tests/test_cases.md`](tests/test_cases.md) and [`test
 
 ## 7. Installation and Usage
 
+### 7.1 Run with Python
+
 **Requirements:** Python 3.x (Tkinter is included with the standard Python installation).
 
 ```bash
 python main.py
+```
+
+The interface can also be started directly:
+
+```bash
+python interface/app.py
 ```
 
 1. The CODEX interface opens.
@@ -133,43 +146,47 @@ python main.py
 3. Click **Analyze** to run the three analysis phases.
 4. Read the tokens, the result of each phase and the error panel.
 
+A console version without the interface is also available:
+
+```bash
+python cli.py
+```
+
+### 7.2 Run with Docker (optional)
+
+CODEX has a Tkinter graphical interface, so the container needs access to an X server to display its window.
+
+**Build the image** (from the project folder):
+
+```bash
+docker build -t codex .
+```
+
+**Windows:** install [VcXsrv](https://sourceforge.net/projects/vcxsrv/), start **XLaunch** with *Disable access control* enabled, then run:
+
+```bash
+docker run -it --rm -e DISPLAY=host.docker.internal:0.0 codex
+```
+
+**Linux:**
+
+```bash
+xhost +local:docker
+docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix codex
+```
+
+**macOS:** install XQuartz, allow connections from network clients, then run:
+
+```bash
+xhost + 127.0.0.1
+docker run -it --rm -e DISPLAY=host.docker.internal:0 codex
+```
+
+The CODEX window opens exactly as with `python main.py`.
+
 ## 8. Limitations
 
 CODEX is an educational compiler. It covers lexical, syntax and semantic analysis only. It does not generate machine code and is not intended as a production compiler.
-
-## test app if you need ________
-### Steps to Launch the Application
-
-**Prerequisites:**
-- Windows 10/11
-- Python 3.10 or newer
-
-**Step 1: Download the project**
-- Open the GitHub repository: https://github.com/MassinissaAgueni77/CODEX
-- Click on **Code → Download ZIP**.
-- Extract the downloaded ZIP file.
-
-**Step 2: Open the project folder**
-- Open the extracted `CODEX` folder.
-- Open a terminal inside the project folder.
-
-**Step 3: Launch the application**
-
-Run the following command:
-
-```bash
-python interface/app.py
-```
-
-**Step 4: Use the compiler**
-1. Write or paste a program in the source code editor.
-2. Click **ANALYZE PROGRAM**.
-3. View the recognized tokens.
-4. Check lexical, syntax, and semantic analysis results.
-5. Check the error panel for detected errors.
-
-**Step 5: Clear the editor**
-- Click **CLEAR** to reset the editor and analysis results.
 
 ## 9. Authors
 
