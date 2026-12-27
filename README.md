@@ -123,8 +123,7 @@ The compiler was tested with valid and invalid programs covering every required 
 | T06 | Syntax errors                                 | Invalid |
 | T07 | Semantic errors                               | Invalid |
 
-Details are available in tests/test.md/test_cases.md and tests/test.md/test_report.md. Screenshots are stored in tests/sreenshots/.
-
+Details are available in [`tests/test.md/test_cases.md`](tests/test.md/test_cases.md) and [`tests/test.md/test_report.md`](tests/test.md/test_report.md). Screenshots are stored in [`tests/sreenshots/`](tests/sreenshots/).
 ## 7. Installation and Usage
 
 ### 7.1 Run with Python
