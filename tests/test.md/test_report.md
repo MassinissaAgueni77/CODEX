@@ -23,49 +23,49 @@ This document presents the tests performed on the CODEX compiler application usi
 - **Goal:** check that variables are declared and assigned correctly, and that invalid declarations are rejected.
 - **Expected result:** the valid program is accepted; the invalid one produces an error in the Error Panel.
 
-![T01 – Variable declarations and assignments](screenshots/test01_valid_invalid.jpg)
+![T01 – Variable declarations and assignments](../sreenshots/test01_valid_invalid.jpg)
 
 ### T02 – Arithmetic expressions
 
 - **Goal:** check arithmetic expressions and operator handling.
 - **Expected result:** valid expressions are accepted; invalid expressions produce an error.
 
-![T02 – Arithmetic expressions](screenshots/test02_arithmetic.jpg)
+![T02 – Arithmetic expressions](../sreenshots/test02_arithmetic.jpg)
 
 ### T03 – Input and output
 
 - **Goal:** check input and output statements.
 - **Expected result:** valid statements are accepted; invalid statements produce an error.
 
-![T03 – Input and output](screenshots/test03_input_output.jpg)
+![T03 – Input and output](../sreenshots/test03_input_output.jpg)
 
 ### T04 – Conditions and loops
 
 - **Goal:** check conditional statements and loops.
 - **Expected result:** valid structures are accepted; incomplete or malformed structures produce an error.
 
-![T04 – Conditions and loops](screenshots/test04_conditions_loops.jpg)
+![T04 – Conditions and loops](../sreenshots/test04_conditions_loops.jpg)
 
 ### T05 – Lexical errors
 
 - **Goal:** check that the lexer detects illegal characters or malformed tokens.
 - **Expected result:** the lexical error is reported with its line number.
 
-![T05 – Lexical errors](screenshots/test05_lexical_errors.jpg)
+![T05 – Lexical errors](../sreenshots/test05_lexical_errors.jpg)
 
 ### T06 – Syntax errors
 
 - **Goal:** check that the parser detects grammar violations (missing symbol, unexpected token).
 - **Expected result:** the syntax error is reported with its line number.
 
-![T06 – Syntax errors](screenshots/test06_syntax_errors.jpg)
+![T06 – Syntax errors](../sreenshots/test06_syntax_errors.jpg)
 
 ### T07 – Semantic errors
 
 - **Goal:** check that the semantic analyzer detects undeclared variables and type mismatches.
 - **Expected result:** the semantic error is reported in the Error Panel.
 
-![T07 – Semantic errors](screenshots/test07_semantic_errors.jpg)
+![T07 – Semantic errors](../sreenshots/test07_semantic_errors.jpg)
 
 ## 4. Conclusion
 
@@ -73,4 +73,4 @@ The CODEX application was tested using valid and invalid programs covering varia
 
 ## 5. Evidence
 
-All screenshots are stored in the `screenshots` folder, next to this report.
+All screenshots are stored in the `../sreenshots/` folder.
