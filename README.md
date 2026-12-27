@@ -123,7 +123,7 @@ The compiler was tested with valid and invalid programs covering every required 
 | T06 | Syntax errors                                 | Invalid |
 | T07 | Semantic errors                               | Invalid |
 
-Details are available in [`tests/test_cases.md`](tests/test_cases.md) and [`tests/test_report.md`](tests/test_report.md). Screenshots are stored in [`tests/screenshots/`](tests/screenshots/).
+Details are available in tests/test.md/test_cases.md and tests/test.md/test_report.md. Screenshots are stored in tests/sreenshots/.
 
 ## 7. Installation and Usage
 
